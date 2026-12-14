@@ -13,8 +13,22 @@ pipeline {
         stage('Verify') {
             steps {
                 sh 'git --version'
+                sh 'node --version'
+                sh 'npm --version'
                 sh 'pwd'
                 sh 'ls -la'
+            }
+        }
+
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm ci'
+            }
+        }
+
+        stage('Build React App') {
+            steps {
+                sh 'npm run build'
             }
         }
     }
