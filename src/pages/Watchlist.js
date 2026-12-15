@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+
+import React, { useCallback, useEffect, useState } from 'react'
 import Button from '../components/Common/Button/button'
 import Header from '../components/Common/Header'
 import TabsComponent from './../components/Dashboard/Tabs/index'
@@ -8,26 +9,40 @@ import { ToastContainer } from 'react-toastify'
 import 'react-toastify/dist/ReactToastify.css'
 
 function Watchlist() {
-  const watchlist = JSON.parse(localStorage.getItem('watchlist'))
+  const [watchlist] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('watchlist')) || []
+    } catch (error) {
+      console.log('Error reading watchlist:', error)
+      return []
+    }
+  })
+
   const [coins, setCoins] = useState([])
 
-  useEffect(() => {
-    if (watchlist) {
-      getData()
+  const getData = useCallback(async () => {
+    try {
+      const allCoins = await get100Coins()
+
+      if (allCoins) {
+        setCoins(allCoins.filter((coin) => watchlist.includes(coin.id)))
+      }
+    } catch (error) {
+      console.log('Error fetching watchlist data:', error)
     }
   }, [watchlist])
 
-  const getData = async () => {
-    const allCoins = await get100Coins()
-    if (allCoins) {
-      setCoins(allCoins.filter((coin) => watchlist.includes(coin.id)))
+  useEffect(() => {
+    if (watchlist.length > 0) {
+      getData()
     }
-  }
+  }, [getData, watchlist])
 
   return (
     <div>
       <Header />
-      {watchlist?.length > 0 ? (
+
+      {watchlist.length > 0 ? (
         <>
           <TabsComponent coins={coins} />
           <ToastContainer />
@@ -37,6 +52,7 @@ function Watchlist() {
           <h1 style={{ textAlign: 'center' }}>
             Sorry, No Items In The Watchlist.
           </h1>
+
           <div
             style={{
               display: 'flex',

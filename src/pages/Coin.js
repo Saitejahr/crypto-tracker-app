@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react'
+
+import React, { useCallback, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import Header from './../components/Common/Header/index'
 import Loader from '../components/Common/Loader'
@@ -23,48 +24,41 @@ const CoinPage = () => {
   const [chartData, setChartData] = useState({})
   const [priceType, setPriceType] = useState('prices')
 
-  useEffect(() => {
-    if (id) {
-      getData()
-    }
-  }, [id])
-
-  async function getData() {
-    const data = await getCoinData(id)
-    if (data) {
-      coinObject(setCoinData, data)
-      const prices = await getCoinPrices(id, days, priceType)
-      if (prices.length > 0) {
-        settingChartData(setChartData, prices)
-        setIsLoading(false)
-      }
-    }
-  }
-
-  const handleDaysChange = async (event) => {
-    setIsLoading(true)
-    setDays(event.target.value)
-    const prices = await getCoinPrices(id, event.target.value, priceType)
-    if (prices.length > 0) {
-      settingChartData(setChartData, prices)
-      setIsLoading(false)
-    }
-  }
-
-  const handlePriceTypeChange = async (event, newType) => {
+  const getData = useCallback(async () => {
     try {
-      setIsLoading(true)
-      console.log('1st > ', newType)
-      setPriceType(newType)
-      const prices = await getCoinPrices(id, days, newType)
-      if (prices.length > 0) {
-        settingChartData(setChartData, prices)
-        setIsLoading(false)
+      const data = await getCoinData(id)
+
+      if (data) {
+        coinObject(setCoinData, data)
+
+        const prices = await getCoinPrices(id, days, priceType)
+
+        if (prices.length > 0) {
+          settingChartData(setChartData, prices)
+        }
       }
     } catch (error) {
-      console.log('error is > ', error)
+      console.log('Error fetching coin data:', error)
+    } finally {
       setIsLoading(false)
     }
+  }, [id, days, priceType])
+
+  useEffect(() => {
+    if (id) {
+      setIsLoading(true)
+      getData()
+    }
+  }, [id, getData])
+
+  const handleDaysChange = (event) => {
+    setIsLoading(true)
+    setDays(event.target.value)
+  }
+
+  const handlePriceTypeChange = (event, newType) => {
+    setIsLoading(true)
+    setPriceType(newType)
   }
 
   return (

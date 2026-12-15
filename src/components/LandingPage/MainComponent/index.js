@@ -62,6 +62,7 @@ const MainComponent = () => {
       <div className="phone-container">
         <motion.img
           src={iphone}
+          alt="Crypto tracker mobile app preview"
           className="iphone"
           initial={{ y: -15 }}
           animate={{ y: 15 }}
@@ -72,7 +73,7 @@ const MainComponent = () => {
             repeat: Infinity,
           }}
         />
-        <img src={gradient} className="gradient" />
+        <img src={gradient} alt="" className="gradient" />
       </div>
     </div>
   )

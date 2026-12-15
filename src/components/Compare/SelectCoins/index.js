@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react'
 import './styles.css'
 import { get100Coins } from './../../../functions/get100Coins'
@@ -6,6 +7,7 @@ import Select from '@mui/material/Select'
 
 const SelectCoins = ({ crypto1, crypto2, handleCoinChange }) => {
   const [allCoins, setAllCoins] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
 
   const styles = {
     height: '2.5rem',
@@ -24,13 +26,36 @@ const SelectCoins = ({ crypto1, crypto2, handleCoinChange }) => {
   }
 
   useEffect(() => {
+    let isMounted = true
+
+    const getData = async () => {
+      try {
+        const myCoins = await get100Coins()
+
+        if (isMounted) {
+          setAllCoins(Array.isArray(myCoins) ? myCoins : [])
+        }
+      } catch (error) {
+        console.log('Error fetching coins:', error)
+        if (isMounted) {
+          setAllCoins([])
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false)
+        }
+      }
+    }
+
     getData()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
-  async function getData() {
-    const myCoins = await get100Coins()
-    setAllCoins(myCoins)
-  }
+  const selectedCrypto1 = allCoins.some((coin) => coin.id === crypto1)
+  const selectedCrypto2 = allCoins.some((coin) => coin.id === crypto2)
 
   return (
     <div className="coins-flex">
@@ -38,14 +63,21 @@ const SelectCoins = ({ crypto1, crypto2, handleCoinChange }) => {
       <div className="select-box">
         <Select
           sx={styles}
-          value={crypto1}
-          label="Crypto 1"
+          value={selectedCrypto1 ? crypto1 : ''}
+          displayEmpty
+          disabled={isLoading || allCoins.length === 0}
           onChange={(event) => handleCoinChange(event, false)}
         >
+          {!selectedCrypto1 && (
+            <MenuItem value="" disabled>
+              {isLoading ? 'Loading coins...' : 'Coins unavailable'}
+            </MenuItem>
+          )}
+
           {allCoins
             .filter((item) => item.id !== crypto2)
-            .map((coin, i) => (
-              <MenuItem value={coin.id} key={i}>
+            .map((coin) => (
+              <MenuItem value={coin.id} key={coin.id}>
                 {coin.name}
               </MenuItem>
             ))}
@@ -56,14 +88,21 @@ const SelectCoins = ({ crypto1, crypto2, handleCoinChange }) => {
       <div className="select-box">
         <Select
           sx={styles}
-          value={crypto2}
-          label="Crypto 2"
+          value={selectedCrypto2 ? crypto2 : ''}
+          displayEmpty
+          disabled={isLoading || allCoins.length === 0}
           onChange={(event) => handleCoinChange(event, true)}
         >
+          {!selectedCrypto2 && (
+            <MenuItem value="" disabled>
+              {isLoading ? 'Loading coins...' : 'Coins unavailable'}
+            </MenuItem>
+          )}
+
           {allCoins
             .filter((item) => item.id !== crypto1)
-            .map((coin, i) => (
-              <MenuItem value={coin.id} key={i}>
+            .map((coin) => (
+              <MenuItem value={coin.id} key={coin.id}>
                 {coin.name}
               </MenuItem>
             ))}

@@ -1,9 +1,32 @@
+
 import React from 'react'
 import { Line } from 'react-chartjs-2'
-import { Chart as ChartJS } from 'chart.js/auto' //Dont remove this line
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Tooltip,
+  Legend,
+} from 'chart.js'
 import { convertNumber } from '../../../functions/convertNumber'
 
+ChartJS.register(
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Tooltip,
+  Legend
+)
+
 function LineChart({ chartData, priceType, multiAxis }) {
+  const safeChartData = {
+    labels: Array.isArray(chartData?.labels) ? chartData.labels : [],
+    datasets: Array.isArray(chartData?.datasets) ? chartData.datasets : [],
+  }
+
   const options = {
     plugins: {
       legend: {
@@ -21,10 +44,10 @@ function LineChart({ chartData, priceType, multiAxis }) {
         display: true,
         position: 'left',
         ticks: {
-          //Include a dollar sign in the ticks
-          callback: function (value, index, ticks) {
-            if (priceType === 'prices') return '$' + value.toLocaleString()
-            else {
+          callback: function (value) {
+            if (priceType === 'prices') {
+              return '$' + value.toLocaleString()
+            } else {
               return '$' + convertNumber(value)
             }
           },
@@ -35,10 +58,10 @@ function LineChart({ chartData, priceType, multiAxis }) {
         display: true,
         position: 'right',
         ticks: {
-          //Include a dollar sign in the ticks
-          callback: function (value, index, ticks) {
-            if (priceType === 'prices') return '$' + value.toLocaleString()
-            else {
+          callback: function (value) {
+            if (priceType === 'prices') {
+              return '$' + value.toLocaleString()
+            } else {
               return '$' + convertNumber(value)
             }
           },
@@ -46,7 +69,8 @@ function LineChart({ chartData, priceType, multiAxis }) {
       },
     },
   }
-  return <Line data={chartData} options={options} />
+
+  return <Line data={safeChartData} options={options} />
 }
 
 export default LineChart
