@@ -27,6 +27,14 @@ pipeline {
             }
         }
 
+        stage('Run Tests with Coverage') {
+            steps {
+                sh 'CI=true npm test -- --coverage --watchAll=false --runInBand'
+                sh 'test -s coverage/lcov.info'
+                echo 'Jest tests passed and coverage report generated'
+            }
+        }
+
         stage('Build React App') {
             steps {
                 sh 'npm run build'
@@ -44,7 +52,10 @@ pipeline {
                             -Dsonar.projectKey=crypto-tracker \
                             -Dsonar.projectName="Crypto Tracker" \
                             -Dsonar.sources=src \
-                            -Dsonar.exclusions=**/node_modules/**,**/build/**,**/coverage/**
+                            -Dsonar.tests=src \
+                            -Dsonar.test.inclusions=**/*.test.js \
+                            -Dsonar.exclusions=**/node_modules/**,**/build/**,**/coverage/**,**/*.test.js \
+                            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
                         """
                     }
                 }
