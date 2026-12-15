@@ -73,9 +73,24 @@ pipeline {
                         --restart unless-stopped \
                         saitejahr1100/crypto-tracker:latest
 
-                    curl -f http://localhost:8081
+                    echo "Waiting for application to become ready..."
+
+                    for i in $(seq 1 15); do
+                        if curl -fsS http://localhost:8081; then
+                            echo "Application is responding successfully"
+                            exit 0
+                        fi
+
+                        echo "Waiting for application... attempt $i"
+                        sleep 2
+                    done
+
+                    echo "Application failed to respond"
+                    docker logs crypto-tracker-test
+                    exit 1
                 '''
-                echo 'Application deployed successfully to EC2'
+
+                echo 'Application deployed and verified successfully on EC2'
             }
         }
     }
