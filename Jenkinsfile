@@ -33,6 +33,24 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                script {
+                    def scannerHome = tool 'SonarScanner'
+
+                    withSonarQubeEnv('SonarQube') {
+                        sh """
+                            ${scannerHome}/bin/sonar-scanner \
+                            -Dsonar.projectKey=crypto-tracker \
+                            -Dsonar.projectName="Crypto Tracker" \
+                            -Dsonar.sources=src \
+                            -Dsonar.exclusions=**/node_modules/**,**/build/**,**/coverage/**
+                        """
+                    }
+                }
+            }
+        }
+
         stage('Docker Build') {
             steps {
                 sh 'docker build -t crypto-tracker:latest .'
