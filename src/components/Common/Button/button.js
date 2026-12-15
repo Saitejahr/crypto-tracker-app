@@ -1,14 +1,16 @@
+
 import React from 'react'
 import './styles.css'
 
 function Button({ text, onClick, outlined }) {
   return (
-    <div
+    <button
+      type="button"
       className={outlined ? 'outlined-btn' : 'btn'}
-      onClick={() => onClick()}
+      onClick={onClick}
     >
       {text}
-    </div>
+    </button>
   )
 }
 

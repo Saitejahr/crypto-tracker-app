@@ -47,7 +47,9 @@ const SelectCoins = ({ crypto1, crypto2, handleCoinChange }) => {
       }
     }
 
-    getData()
+    getData().catch((error) => {
+  console.log('Error loading coin options:', error)
+})
 
     return () => {
       isMounted = false

@@ -1,33 +1,48 @@
+
+import { useEffect, useState } from 'react'
 import ArrowUpwardRoundedIcon from '@mui/icons-material/ArrowUpwardRounded'
 import './styles.css'
+
 const BackToTop = () => {
-  let mybutton = document.getElementById('myBtn')
+  const [isVisible, setIsVisible] = useState(false)
 
-  // When the user scrolls down 20px from the top of the document, show the button
-  window.onscroll = function () {
-    scrollFunction()
-  }
-
-  function scrollFunction() {
-    if (
-      document.body.scrollTop > 300 ||
-      document.documentElement.scrollTop > 300
-    ) {
-      mybutton.style.display = 'flex'
-    } else {
-      mybutton.style.display = 'none'
+  useEffect(() => {
+    const scrollFunction = () => {
+      setIsVisible(
+        document.body.scrollTop > 300 ||
+        document.documentElement.scrollTop > 300
+      )
     }
+
+    window.addEventListener('scroll', scrollFunction)
+
+    scrollFunction()
+
+    return () => {
+      window.removeEventListener('scroll', scrollFunction)
+    }
+  }, [])
+
+  const topFunction = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth',
+    })
   }
 
-  // When the user clicks on the button, scroll to the top of the document
-  function topFunction() {
-    document.body.scrollTop = 0
-    document.documentElement.scrollTop = 0
-  }
   return (
-    <div className="back-top-top-btn" id="myBtn" onClick={() => topFunction()}>
+    <button
+      className="back-top-top-btn"
+      id="myBtn"
+      type="button"
+      onClick={topFunction}
+      aria-label="Back to top"
+      title="Back to top"
+      style={{ display: isVisible ? 'flex' : 'none' }}
+    >
       <ArrowUpwardRoundedIcon style={{ color: 'var(--blue)' }} />
-    </div>
+    </button>
   )
 }
+
 export default BackToTop

@@ -1,3 +1,4 @@
+
 import React, { useEffect, useState } from 'react'
 import Header from './../components/Common/Header/index'
 import TabsComponent from './../components/Dashboard/Tabs/index'
@@ -36,17 +37,26 @@ const DashboardPage = () => {
   )
 
   useEffect(() => {
-    getData()
+    const getData = async () => {
+      try {
+        const myCoins = await get100Coins()
+
+        if (myCoins) {
+          setCoins(myCoins)
+          setPaginatedCoins(myCoins.slice(0, 10))
+        }
+      } catch (error) {
+        console.log('Error fetching coins:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    getData().catch((error) => {
+      console.log('Error loading dashboard:', error)
+    })
   }, [])
 
-  const getData = async () => {
-    const myCoins = await get100Coins()
-    if (myCoins) {
-      setCoins(myCoins)
-      setPaginatedCoins(myCoins.slice(0, 10))
-      setIsLoading(false)
-    }
-  }
   return (
     <>
       <Header />

@@ -72,8 +72,10 @@ const ComparePage = () => {
   }, [crypto1, crypto2, days, priceType])
 
   useEffect(() => {
-    getData()
-  }, [getData])
+  getData().catch((error) => {
+    console.log('Error loading comparison data:', error)
+  })
+}, [getData])
 
   const handleDaysChange = (event) => {
     setDays(event.target.value)

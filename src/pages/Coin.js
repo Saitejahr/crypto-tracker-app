@@ -33,7 +33,7 @@ const CoinPage = () => {
 
         const prices = await getCoinPrices(id, days, priceType)
 
-        if (prices.length > 0) {
+        if (prices && prices.length > 0) {
           settingChartData(setChartData, prices)
         }
       }
@@ -47,7 +47,9 @@ const CoinPage = () => {
   useEffect(() => {
     if (id) {
       setIsLoading(true)
-      getData()
+      getData().catch((error) => {
+        console.log('Error loading coin page:', error)
+      })
     }
   }, [id, getData])
 
@@ -66,7 +68,7 @@ const CoinPage = () => {
       <Header />
       {isLoading ? (
         <Loader />
-      ) : (
+      ) : coinData ? (
         <>
           <div className="grey-wrapper" style={{ padding: '0rem 1rem' }}>
             <List coin={coinData} />
@@ -81,6 +83,8 @@ const CoinPage = () => {
           </div>
           <Coininfo heading={coinData.name} desc={coinData.desc} />
         </>
+      ) : (
+        <p>Unable to load coin data. Please try again.</p>
       )}
     </div>
   )

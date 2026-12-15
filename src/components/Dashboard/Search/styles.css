@@ -16,7 +16,7 @@
 .search-flex input {
   background-color: var(--darkgrey);
   width: 100%;
-  font-family: 'Inter';
+  font-family: 'Inter', sans-serif;
   font-size: 1.2rem;
   color: var(--grey);
   border: none;

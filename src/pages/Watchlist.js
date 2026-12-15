@@ -33,10 +33,12 @@ function Watchlist() {
   }, [watchlist])
 
   useEffect(() => {
-    if (watchlist.length > 0) {
-      getData()
-    }
-  }, [getData, watchlist])
+  if (watchlist.length > 0) {
+    getData().catch((error) => {
+      console.log('Error loading watchlist:', error)
+    })
+  }
+}, [getData, watchlist])
 
   return (
     <div>

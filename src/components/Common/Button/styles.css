@@ -1,4 +1,7 @@
 .btn {
+  font-family: inherit;
+font-size: inherit;
+appearance: none;
   background-color: var(--blue);
   color: var(--white);
   padding: 0.7rem 1.5rem;
@@ -17,6 +20,9 @@
 }
 
 .outlined-btn {
+  font-family: inherit;
+font-size: inherit;
+appearance: none;
   background-color: var(--black);
   color: var(--white);
   border: 2px solid var(--blue);

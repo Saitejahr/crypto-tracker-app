@@ -40,7 +40,7 @@
 .coin-name {
   text-transform: capitalize;
   color: var(--grey);
-  font-weight: light;
+  font-weight: 300;
   font-size: 1rem;
   margin: 0;
 }
@@ -101,6 +101,9 @@
   font-weight: 500;
 }
 .watchlist-icon {
+  appearance: none;
+  background: transparent;
+  font-family: inherit;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -110,6 +113,7 @@
   padding: 0.5rem;
   height: 1.5rem;
   width: 1.5rem !important;
+  cursor: pointer;
 }
 
 .watchlist-icon-red {

@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react'
 import './styles.css'
 import TrendingUpRoundedIcon from '@mui/icons-material/TrendingUpRounded'
@@ -12,6 +13,18 @@ import { removeItemToWatchlist } from '../../../functions/removeItemToWatchlist'
 const Grid = ({ coin, delay }) => {
   const watchlist = JSON.parse(localStorage.getItem('watchlist'))
   const [isCoinAdded, setIsCoinAdded] = useState(watchlist?.includes(coin.id))
+
+  const handleWatchlistClick = (e) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (isCoinAdded) {
+      removeItemToWatchlist(e, coin.id, setIsCoinAdded)
+    } else {
+      setIsCoinAdded(true)
+      saveItemToWatchlist(e, coin.id)
+    }
+  }
 
   return (
     <Link to={`/coin/${coin.id}`}>
@@ -30,23 +43,18 @@ const Grid = ({ coin, delay }) => {
               <p className="coin-symbol">{coin.symbol}</p>
               <p className="coin-name">{coin.name}</p>
             </div>
-            <div
+            <button
+              type="button"
+              aria-label={
+                isCoinAdded ? 'Remove from watchlist' : 'Add to watchlist'
+              }
               className={`watchlist-icon ${
                 coin.price_change_percentage_24h < 0 && 'watchlist-icon-red'
               }`}
-              onClick={(e) => {
-                if (isCoinAdded) {
-                  // remove coin
-
-                  removeItemToWatchlist(e, coin.id, setIsCoinAdded)
-                } else {
-                  setIsCoinAdded(true)
-                  saveItemToWatchlist(e, coin.id)
-                }
-              }}
+              onClick={handleWatchlistClick}
             >
               {isCoinAdded ? <StarIcon /> : <StarOutlineIcon />}
-            </div>
+            </button>
           </div>
         </div>
         {coin.price_change_percentage_24h > 0 ? (
