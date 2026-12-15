@@ -39,5 +39,25 @@ pipeline {
                 echo 'Docker image built successfully'
             }
         }
+
+        stage('Docker Push') {
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-creds',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+
+                        docker tag crypto-tracker:latest saitejahr1100/crypto-tracker:latest
+
+                        docker push saitejahr1100/crypto-tracker:latest
+
+                        docker logout
+                    '''
+                }
+            }
+        }
     }
 }
