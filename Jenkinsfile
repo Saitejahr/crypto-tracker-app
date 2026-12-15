@@ -15,6 +15,7 @@ pipeline {
                 sh 'git --version'
                 sh 'node --version'
                 sh 'npm --version'
+                sh 'docker --version'
                 sh 'pwd'
                 sh 'ls -la'
             }
@@ -29,6 +30,13 @@ pipeline {
         stage('Build React App') {
             steps {
                 sh 'npm run build'
+            }
+        }
+
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t crypto-tracker:latest .'
+                echo 'Docker image built successfully'
             }
         }
     }
