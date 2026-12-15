@@ -59,5 +59,24 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to EC2') {
+            steps {
+                sh '''
+                    docker pull saitejahr1100/crypto-tracker:latest
+
+                    docker rm -f crypto-tracker-test || true
+
+                    docker run -d \
+                        --name crypto-tracker-test \
+                        -p 8081:80 \
+                        --restart unless-stopped \
+                        saitejahr1100/crypto-tracker:latest
+
+                    curl -f http://localhost:8081
+                '''
+                echo 'Application deployed successfully to EC2'
+            }
+        }
     }
 }
