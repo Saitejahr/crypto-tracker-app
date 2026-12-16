@@ -412,3 +412,20 @@ https://hub.docker.com/r/saitejahr1100/crypto-tracker
 **Sai Teja H R**
 
 GitHub: https://github.com/Saitejahr
+
+## Project Screenshots
+
+### 1. Crypto Tracker Application
+![Crypto Tracker Application](screenshots/crypto-tracker-app.png)
+
+### 2. Jenkins CI/CD Pipeline
+![Jenkins Pipeline](screenshots/jenkins-pipeline.png)
+
+### 3. SonarQube Quality Gate
+![SonarQube Quality Gate](screenshots/sonarqube-quality-gate.png)
+
+### 4. Kubernetes Deployment
+![Kubernetes Deployment](screenshots/kubernetes-deployment.png)
+
+### 5. Grafana Monitoring Dashboard
+![Grafana Dashboard](screenshots/grafana-dashboard.png)
