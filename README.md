@@ -1,72 +1,282 @@
-# Getting Started with Create React App
+# Crypto Tracker — End-to-End DevOps CI/CD Project
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A React-based cryptocurrency tracking application deployed on AWS EC2 using an automated CI/CD pipeline built with Jenkins, Docker, SonarQube, and Terraform.
 
-## Available Scripts
+## Project Overview
 
-In the project directory, you can run:
+This project demonstrates how to build, test, analyze, containerize, and deploy a React application using DevOps tools and cloud infrastructure.
 
-### `npm start`
+The Jenkins pipeline automates the application delivery process whenever changes are pushed to the GitHub repository.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+## Technology Stack
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+| Category | Technologies |
+|---|---|
+| Frontend | React.js, JavaScript, HTML, CSS |
+| UI Libraries | Material UI, Framer Motion |
+| Charts | Chart.js |
+| API | CoinGecko API, Axios |
+| Testing | Jest, React Testing Library |
+| Code Quality | SonarQube |
+| CI/CD | Jenkins |
+| Containerization | Docker, Docker Hub |
+| Web Server | Nginx |
+| Cloud | AWS EC2 |
+| Infrastructure as Code | Terraform |
+| Operating System | Ubuntu Linux |
 
-### `npm test`
+## Project Architecture
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```text
+Developer
+    |
+    | Git Push
+    v
+GitHub Repository
+    |
+    | SCM Polling
+    v
+Jenkins CI/CD Pipeline
+    |
+    |-- Checkout Source Code
+    |
+    |-- Verify Tools
+    |
+    |-- Install Dependencies (npm ci)
+    |
+    |-- Run Jest Tests with Coverage
+    |
+    |-- Build React Application
+    |
+    |-- SonarQube Code Analysis
+    |
+    |-- Build Docker Image
+    |
+    |-- Push Image to Docker Hub
+    |
+    |-- Deploy on AWS EC2
+    |
+    |-- HTTP Health Check
+    v
+Running Application
+(AWS EC2 + Docker + Nginx)
+```
 
-### `npm run build`
+## CI/CD Pipeline Stages
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+The Jenkins pipeline automates the following stages:
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+1. **Source Code Checkout:** Retrieves the latest application code from the GitHub main branch.
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+2. **Tool Verification:** Checks the required tools and versions in the Jenkins environment.
 
-### `npm run eject`
+3. **Dependency Installation:** Installs project dependencies using `npm ci`.
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+4. **Automated Testing:** Executes Jest and React Testing Library tests and generates code coverage reports.
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+5. **React Production Build:** Creates an optimized production build of the React application.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+6. **SonarQube Analysis:** Uploads source-code analysis and test coverage information to SonarQube.
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+7. **Docker Build:** Creates a production Docker image using a multi-stage Dockerfile.
 
-## Learn More
+8. **Docker Hub Push:** Publishes the Docker image to the Docker Hub repository.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+9. **AWS EC2 Deployment:** Pulls the latest Docker image and deploys the application on the EC2 instance.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+10. **Health Check:** Sends an HTTP request to verify that the deployed application is responding successfully.
 
-### Code Splitting
+## Test Results
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+Latest successful Jenkins pipeline:
 
-### Analyzing the Bundle Size
+| Metric | Result |
+|---|---:|
+| Test Suites Passed | 29 |
+| Total Test Suites | 29 |
+| Tests Passed | 175 |
+| Total Tests | 175 |
+| Statements Coverage | 98.30% |
+| Branch Coverage | 97.00% |
+| Functions Coverage | 96.22% |
+| Lines Coverage | 98.28% |
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+## SonarQube Quality Gate
 
-### Making a Progressive Web App
+Latest analysis: December 16, 2026.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+| Metric | Result |
+|---|---:|
+| Quality Gate | PASSED |
+| New Issues | 0 |
+| New Code Coverage | 91.1% |
+| Required Coverage | 80% |
+| Duplications | 0.0% |
+| Maximum Allowed Duplications | 3.0% |
+| Security Hotspots | 0 |
 
-### Advanced Configuration
+Note: SonarQube Community Build has limited security analysis. The Quality Gate result should not be interpreted as a complete security audit.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+## Docker Configuration
 
-### Deployment
+The application uses a multi-stage Docker build:
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+- Node.js Alpine image for building the React application.
+- Nginx Alpine image for serving the production build.
+- Nginx configuration supports React single-page application routing.
 
-### `npm run build` fails to minify
+**Docker Hub Repository:**
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+https://hub.docker.com/r/saitejahr1100/crypto-tracker
 
-Jenkins automatic deployment test.
+**Image:**
+
+`saitejahr1100/crypto-tracker:latest`
+
+**Build locally:**
+
+```bash
+docker build -t crypto-tracker:latest .
+```
+
+**Run locally:**
+
+```bash
+docker run -d -p 8081:80 --name crypto-tracker-test crypto-tracker:latest
+```
+
+**Open in browser:**
+
+```text
+http://localhost:8081
+```
+
+## AWS EC2 Deployment
+
+The application is deployed on an Ubuntu EC2 instance.
+
+Deployment details:
+
+- Cloud provider: AWS
+- Compute service: EC2
+- Operating system: Ubuntu
+- Container runtime: Docker
+- Application web server: Nginx
+- Container port: 80
+- EC2 application port: 8081
+
+The application container is named:
+
+`crypto-tracker-test`
+
+**Verify the running container:**
+
+```bash
+docker ps
+```
+
+**Check application health:**
+
+```bash
+curl -I http://localhost:8081
+```
+
+Expected response:
+
+```text
+HTTP/1.1 200 OK
+```
+
+## Infrastructure as Code — Terraform
+
+Terraform was used to provision AWS infrastructure, including:
+
+- VPC
+- Public and private subnets
+- Internet Gateway
+- Route tables and routes
+- Security groups
+- EC2 instance
+
+The infrastructure is organized into Terraform configuration files.
+
+## Jenkins and Monitoring Access
+
+The Jenkins and SonarQube services are hosted on the EC2 environment.
+
+| Service | Local Access URL |
+|---|---|
+| Jenkins | http://localhost:9090 |
+| SonarQube | http://localhost:9000 |
+
+These local URLs are accessed through SSH port forwarding using PuTTY.
+
+## Run the React Application Locally
+
+**Prerequisites:**
+
+- Node.js
+- npm
+- Git
+
+**Clone the repository:**
+
+```bash
+git clone https://github.com/Saitejahr/crypto-tracker-app.git
+```
+
+**Navigate to the project:**
+
+```bash
+cd crypto-tracker-app
+```
+
+**Install dependencies:**
+
+```bash
+npm install
+```
+
+**Start the development server:**
+
+```bash
+npm start
+```
+
+Open:
+
+http://localhost:3000
+
+**Run tests:**
+
+```bash
+npm test -- --watchAll=false
+```
+
+**Generate production build:**
+
+```bash
+npm run build
+```
+
+## GitHub Repository
+
+https://github.com/Saitejahr/crypto-tracker-app
+
+## Project Outcomes
+
+- Developed and containerized a React application.
+- Implemented automated CI/CD using Jenkins.
+- Integrated automated testing and code coverage reporting.
+- Integrated SonarQube for static code analysis and Quality Gate evaluation.
+- Published Docker images to Docker Hub.
+- Automated application deployment on AWS EC2.
+- Used Terraform to provision AWS infrastructure.
+- Verified deployment through HTTP health checks.
+
+## Author
+
+Sai Teja H R
+
+GitHub: https://github.com/Saitejahr
+
