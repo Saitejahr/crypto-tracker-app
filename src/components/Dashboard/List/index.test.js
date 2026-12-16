@@ -97,12 +97,12 @@ describe('Dashboard List component', () => {
     expect(container.querySelector('a[href="/coin/bitcoin"]')).toBeTruthy()
   })
 
-  test('renders current price and volume', () => {
-    renderList()
+test('renders current price and volume', () => {
+  renderList()
 
-    expect(screen.getByText('$50,000')).toBeTruthy()
-    expect(screen.getByText('2,50,00,000')).toBeTruthy()
-  })
+  expect(screen.getByText('$50,000')).toBeTruthy()
+  expect(screen.getByText('2,50,00,000')).toBeTruthy()
+})
 
   test('renders negative price change with red styling', () => {
     const negativeCoin = {

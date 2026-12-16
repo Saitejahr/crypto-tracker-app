@@ -75,7 +75,7 @@ const List = ({ coin, delay }) => {
                 color: priceChange < 0 ? 'var(--red)' : 'var(--green)',
               }}
             >
-              ${currentPrice.toLocaleString()}
+              ${currentPrice.toLocaleString('en-IN')}
             </h3>
           </Link>
         </td>
@@ -84,7 +84,7 @@ const List = ({ coin, delay }) => {
       <Tooltip title="Total Volume" placement="bottom-end">
         <td>
           <p className="total-volume td-right-align td-total-volume">
-            {totalVolume.toLocaleString()}
+            {totalVolume.toLocaleString('en-IN')}
           </p>
         </td>
       </Tooltip>
@@ -92,7 +92,7 @@ const List = ({ coin, delay }) => {
       <Tooltip title="Market Cap" placement="bottom-end">
         <td className="desktop-td-mkt">
           <p className="total-volume td-right-align">
-            ${marketCap.toLocaleString()}
+            ${marketCap.toLocaleString('en-IN')}
           </p>
         </td>
       </Tooltip>
