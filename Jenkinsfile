@@ -2,6 +2,14 @@
 pipeline {
     agent any
 
+    environment {
+        DOCKER_IMAGE = 'saitejahr1100/crypto-tracker'
+        KUBECONFIG = '/var/lib/jenkins/.kube/config'
+        HELM_CHART = 'helm/crypto-tracker'
+        K8S_NAMESPACE = 'crypto-helm-test'
+        HELM_RELEASE = 'crypto-tracker-test'
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -16,6 +24,8 @@ pipeline {
                 sh 'node --version'
                 sh 'npm --version'
                 sh 'docker --version'
+                sh 'helm version'
+                sh 'kubectl version --client'
                 sh 'pwd'
                 sh 'ls -la'
             }
@@ -64,8 +74,12 @@ pipeline {
 
         stage('Docker Build') {
             steps {
-                sh 'docker build -t crypto-tracker:latest .'
-                echo 'Docker image built successfully'
+                sh '''
+                    docker build \
+                        -t crypto-tracker:latest \
+                        -t ${DOCKER_IMAGE}:${BUILD_NUMBER} .
+                '''
+                echo 'Docker image built with latest and build-number tags'
             }
         }
 
@@ -77,11 +91,15 @@ pipeline {
                     passwordVariable: 'DOCKERHUB_TOKEN'
                 )]) {
                     sh '''
-                        echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USER" --password-stdin
+                        set -e
 
-                        docker tag crypto-tracker:latest saitejahr1100/crypto-tracker:latest
+                        echo "$DOCKERHUB_TOKEN" | docker login \
+                            -u "$DOCKERHUB_USER" --password-stdin
 
-                        docker push saitejahr1100/crypto-tracker:latest
+                        docker tag crypto-tracker:latest ${DOCKER_IMAGE}:latest
+
+                        docker push ${DOCKER_IMAGE}:latest
+                        docker push ${DOCKER_IMAGE}:${BUILD_NUMBER}
 
                         docker logout
                     '''
@@ -92,7 +110,9 @@ pipeline {
         stage('Deploy to EC2') {
             steps {
                 sh '''
-                    docker pull saitejahr1100/crypto-tracker:latest
+                    set -e
+
+                    docker pull ${DOCKER_IMAGE}:latest
 
                     docker rm -f crypto-tracker-test || true
 
@@ -100,12 +120,12 @@ pipeline {
                         --name crypto-tracker-test \
                         -p 8081:80 \
                         --restart unless-stopped \
-                        saitejahr1100/crypto-tracker:latest
+                        ${DOCKER_IMAGE}:latest
 
                     echo "Waiting for application to become ready..."
 
                     for i in $(seq 1 15); do
-                        if curl -fsS http://localhost:8081; then
+                        if curl -fsS http://localhost:8081 > /dev/null; then
                             echo "Application is responding successfully"
                             exit 0
                         fi
@@ -120,6 +140,37 @@ pipeline {
                 '''
 
                 echo 'Application deployed and verified successfully on EC2'
+            }
+        }
+
+        stage('Deploy to Kubernetes with Helm') {
+            steps {
+                sh '''
+                    set -e
+
+                    echo "Checking Kubernetes cluster..."
+                    kubectl get nodes
+
+                    echo "Deploying application with Helm..."
+
+                    helm upgrade --install ${HELM_RELEASE} ${HELM_CHART} \
+                        --namespace ${K8S_NAMESPACE} \
+                        --create-namespace \
+                        --set image.repository=${DOCKER_IMAGE} \
+                        --set image.tag=${BUILD_NUMBER} \
+                        --wait \
+                        --timeout 180s
+
+                    echo "Checking Kubernetes deployment..."
+
+                    kubectl rollout status deployment/${HELM_RELEASE} \
+                        -n ${K8S_NAMESPACE} \
+                        --timeout=180s
+
+                    kubectl get pods,services -n ${K8S_NAMESPACE}
+
+                    echo "Helm deployment completed successfully"
+                '''
             }
         }
     }
