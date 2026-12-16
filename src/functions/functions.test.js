@@ -29,6 +29,24 @@ describe('convertNumber', () => {
 
     spy.mockRestore()
   })
+
+  test('formats billions correctly', () => {
+    const spy = jest.spyOn(Number.prototype, 'toLocaleString')
+      .mockReturnValue('1,234,567,890')
+
+    expect(convertNumber(1234567890)).toBe('1.23B')
+
+    spy.mockRestore()
+  })
+
+  test('formats trillions correctly', () => {
+    const spy = jest.spyOn(Number.prototype, 'toLocaleString')
+      .mockReturnValue('1,234,567,890,123')
+
+    expect(convertNumber(1234567890123)).toBe('1.23T')
+
+    spy.mockRestore()
+  })
 })
 
 describe('coinObject', () => {
